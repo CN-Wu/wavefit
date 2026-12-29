@@ -28,13 +28,13 @@ def test_forward_backward():
     plt.colorbar()
     plt.show()
 
-    Ez = angular_spectrum_propagation(E0, dx, lam, z, pad_factor=2)
+    Ez, _ = angular_spectrum_propagation(E0, dx, lam, z, pad_factor=2)
 
     plt.imshow(cp.asnumpy(cp.abs(Ez)), cmap='jet')
     plt.colorbar()
     plt.show()
 
-    Eback = angular_spectrum_propagation(Ez, dx, lam, -z, pad_factor=2)
+    Eback, _ = angular_spectrum_propagation(Ez, dx, lam, -z, pad_factor=2)
 
     plt.imshow(cp.asnumpy(cp.abs(Eback)), cmap='jet')
     plt.colorbar()

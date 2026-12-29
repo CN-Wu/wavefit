@@ -74,7 +74,7 @@ def test_multiplane_gs():
 
     # ---------------- 验证 ----------------
     # 传播到各测量面
-    Ez_rec_list = [angular_spectrum_propagation(E_rec, dx, lam, z, pad_factor=2)
+    Ez_rec_list = [angular_spectrum_propagation(E_rec, dx, lam, z, pad_factor=2)[0]
                    for z in z_list]
 
     # 近场误差
@@ -85,7 +85,7 @@ def test_multiplane_gs():
     fig, axs = plt.subplots(2, 3, figsize=(14, 8))
     axs[0,0].imshow(cp.asnumpy(cp.abs(E0)), cmap='jet'); axs[0,0].set_title("True amplitude (near)")
     axs[0,1].imshow(cp.asnumpy(cp.angle(E0)), cmap='twilight'); axs[0,1].set_title("True phase (near)")
-    axs[0,2].imshow(cp.asnumpy(cp.abs(I_meas_list[len(z_list)//2])), cmap='jet'); axs[0,2].set_title("Measured center plane amplitude")
+    axs[0,2].imshow(cp.asnumpy(cp.sqrt(I_meas_list[len(z_list)//2])), cmap='jet'); axs[0,2].set_title("Measured center plane amplitude")
 
     axs[1,0].imshow(cp.asnumpy(cp.abs(E_rec)), cmap='jet'); axs[1,0].set_title("Recovered amplitude (near)")
     axs[1,1].imshow(cp.asnumpy(cp.angle(E_rec)), cmap='twilight'); axs[1,1].set_title("Recovered phase (near)")

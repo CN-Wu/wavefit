@@ -28,7 +28,9 @@ def multi_plane_gs(
     verbose=False,
 ):
     """
-    Improved multi-plane Gerchberg-Saxton on GPU (CuPy).
+    Sequential multi-plane Gerchberg-Saxton-type retrieval on GPU (CuPy).
+    See docs/methods.md for the literature, actual update rules, and limitations.
+    The optional HIO-like mode is not canonical Fienup HIO.
     Required:
       - I_meas_list: list of 2D arrays (numpy or cupy) measured intensities (same shape)
       - z_list: list of propagation distances (m), same length as I_meas_list
@@ -39,6 +41,8 @@ def multi_plane_gs(
       E (cupy array): reconstructed complex field at reconstruction plane
       residuals (list of floats)
     """
+    if len(I_meas_list) == 0 or len(I_meas_list) != len(z_list):
+        raise ValueError("I_meas_list and z_list must have equal nonzero length")
     # convert measurements to GPU arrays and amplitudes
     I_meas_list = [cp.asarray(im).astype(cp.float64) for im in I_meas_list]
     Ny, Nx = I_meas_list[0].shape
@@ -267,7 +271,9 @@ def multi_plane_gs(
 def gerchberg_saxton(I_near, I_far, dx, wavelength, z,
                      pad_factor=2, n_iter=50, verbose=True):
     """
-    GPU Gerchberg–Saxton phase retrieval
+    GPU Gerchberg–Saxton-type two-plane phase retrieval with ASM.
+    References: Gerchberg and Saxton (1972); Fienup (1982).
+    See docs/methods.md for the finite-window propagation limitations.
     输入：
       I_near: 近场强度 (cupy array)
       I_far: 远场强度 (cupy array)
@@ -284,13 +290,13 @@ def gerchberg_saxton(I_near, I_far, dx, wavelength, z,
 
     for i in range(n_iter):
         # Forward propagation
-        Ez = angular_spectrum_propagation(E, dx, wavelength, z, pad_factor=pad_factor)
+        Ez, _ = angular_spectrum_propagation(E, dx, wavelength, z, pad_factor=pad_factor)
 
         # 替换振幅为测量强度的平方根
         Ez = cp.sqrt(I_far) * cp.exp(1j * cp.angle(Ez))
 
         # Backward propagation
-        E_back = angular_spectrum_propagation(Ez, dx, wavelength, -z, pad_factor=pad_factor)
+        E_back, _ = angular_spectrum_propagation(Ez, dx, wavelength, -z, pad_factor=pad_factor)
 
         # 替换振幅为近场强度平方根
         E = cp.sqrt(I_near) * cp.exp(1j * cp.angle(E_back))
