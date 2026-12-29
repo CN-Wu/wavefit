@@ -13,7 +13,9 @@ def angular_spectrum_propagation(E0, dx, wavelength, z,
     - wavelength: (m)
     - z: propagation distance (m) (can be negative)
     - pad_factor: integer >=1, 如果 >1 则在每个方向上 pad 到 pad_factor * size (并向上取 2 的幂)
-    返回：同尺寸的 complex cupy array（裁剪回原始 ny,nx）
+    返回：(裁剪回原始 ny,nx 的复场, 完整加垫复场或 None)
+    safe=True 将负 kz² 截为零，并非移除倏逝波。
+    参见 docs/methods.md；未实现距离相关的 band-limited ASM。
     关键点：不使用 fftshift，使用 cp.fft.fftfreq 直接构造频域核 H
     """
     E0 = cp.asarray(E0, dtype=dtype)

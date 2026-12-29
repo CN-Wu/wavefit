@@ -34,7 +34,7 @@ def test_gs_with_asa():
     E0 = amp * cp.exp(1j * phi)
 
     # ---------------- 前向传播生成测量数据 ----------------
-    Ez = angular_spectrum_propagation(E0, dx, lam, z, pad_factor=2)
+    Ez, _ = angular_spectrum_propagation(E0, dx, lam, z, pad_factor=2)
     I_near = cp.abs(E0)**2
     I_far = cp.abs(Ez)**2
 
@@ -42,7 +42,7 @@ def test_gs_with_asa():
     E_recon = gerchberg_saxton(I_near, I_far, dx, lam, z, pad_factor=2, n_iter=500)
 
     # ---------------- 反向传播验证 ----------------
-    Ez_recon = angular_spectrum_propagation(E_recon, dx, lam, z, pad_factor=2)
+    Ez_recon, _ = angular_spectrum_propagation(E_recon, dx, lam, z, pad_factor=2)
 
     # ---------------- 结果对比 ----------------
     rel_err_near = cp.linalg.norm(E_recon - E0) / (cp.linalg.norm(E0) + 1e-16)

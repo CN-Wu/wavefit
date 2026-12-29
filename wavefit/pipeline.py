@@ -23,29 +23,18 @@ phase = alpha * r**4 * 0
 field0 = amp * cp.exp(1j * phase)
 
 
-# ========== 定义角谱传播函数 ==========
-def angular_spectrum_propagate(E0, z, wavelength, dx):
-    N = E0.shape[0]
-    k = 2 * cp.pi / wavelength
-    fx = cp.fft.fftfreq(N, d=dx)
-    FX, FY = cp.meshgrid(fx, fx)
-    H = cp.exp(
-        1j * k * z * cp.sqrt(1 - (wavelength * FX) ** 2 - (wavelength * FY) ** 2)
-    )
-    E1 = cp.fft.ifft2(cp.fft.fft2(E0) * cp.fft.fftshift(H))
-    return E1
+# Use the same FFT ordering and propagation kernel as the reconstruction.
+from wavefit.core.propagation import angular_spectrum_propagation
 
-
-# ========== 传播并生成 I_meas_list ==========
 I_meas_list = []
 for z in z_list:
-    E_z = angular_spectrum_propagate(field0, z, wavelength, dx)
+    E_z, _ = angular_spectrum_propagation(field0, dx, wavelength, z)
     I_meas_list.append(cp.abs(E_z) ** 2)
 
 # ========== 可视化 ==========
 fig, axs = plt.subplots(1, len(z_list), figsize=(15, 4))
+x = cp.asnumpy(x)
 for i, z in enumerate(z_list):
-    x = cp.asnumpy(x)
     axs[i].imshow(
         cp.asnumpy(cp.log10(I_meas_list[i] + 1e-8)),
         cmap="inferno",
