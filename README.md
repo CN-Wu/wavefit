@@ -4,7 +4,7 @@ Research code for estimating a monochromatic complex optical field from transver
 
 ## Status
 
-Experimental research software. The current implementation is **not** a certified high-NA, vectorial, broadband, or absolute radiometric wavefront reconstruction method. Small synthetic checks are useful for software correctness; measured-data reconstruction accuracy and GPU validation require separate evidence.
+Experimental research software. The current implementation is **not** a certified high-NA, vectorial, broadband, or absolute radiometric wavefront reconstruction method. Five small synthetic contract checks passed on CuPy/CUDA (see audit for version and metrics). Measured-data reconstruction accuracy, high-NA validity and broader validation require separate evidence.
 
 ## Methods and references
 

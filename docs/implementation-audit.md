@@ -33,9 +33,28 @@ Cloud audit environment had NumPy/SciPy, but no CuPy/CUDA or h5py. To exercise a
 
 These are CPU numerical logic results using a common model for generation/reconstruction. They do not establish GPU performance, absolute phase accuracy, an experimental reconstruction, high-NA/vectorial validity, or convergence for arbitrary wavefronts. The two-plane near-amplitude metric is imposed by the algorithm and therefore is not independent accuracy evidence.
 
+## CUDA verification (2026-12-29)
+
+The same candidate code (tree `7f0f58f10ce0af29c72f871fb8f8fb263373f529`) was copied to an isolated directory and tested with Python 3.13.5, CuPy 13.6.0, CUDA runtime 13.0 (13000), on NVIDIA GeForce RTX 4090 D. `python -m unittest -v test.test_contracts` ran **5 tests, all passed**, in 6.922 s (including initialization). The two-plane test checks both pad factors 1 and 2. A CuPy padding deprecation warning was emitted; no test failure.
+
+Independent execution of the same deterministic synthetic input on CUDA produced:
+
+| Quantity | CUDA result |
+|---|---:|
+| Zero-distance complex L2 | 3.16e-16 |
+| Periodic forward/back complex L2 | 5.25e-16 |
+| Worst batch/single complex L2 | 1.35e-15 |
+| Two-plane GS, 20 iterations, near amplitude relative L2 | 6.71e-17 |
+| Two-plane GS, 20 iterations, aligned complex L2 | 3.596e-2 |
+| Multi-plane initial to final amplitude residual | 3.376e-2 → 3.199e-4 |
+| Multi-plane aligned complex L2 | 1.165e-3 |
+| Multi-plane exact-init aligned complex L2 | 9.06e-16 |
+
+These match the CPU logic audit at the reported precision. This is a small software-contract validation on one GPU and one synthetic model, not a production or experimental accuracy certification. Legacy plots, real USST data, GPU/CPU performance scaling, and HDF5 absolute calibration were not run in this audit.
+
 ## Next validation gates
 
-1. Execute `python -m unittest test.test_contracts` against real CuPy/CUDA; compare CPU and GPU using the same discretization and random seeds, record hardware/library versions. Re-run the legacy visual examples with noninteractive plotting and a consistent forward/inverse model.
+1. The five small CUDA contract tests have passed on one environment. Expand the GPU/version matrix and matched independent initializations. Re-run the legacy visual examples with noninteractive plotting and a consistent forward/inverse model.
 2. Establish ASM sampling, crop and band-limit error vs a padded/reference propagator; use independent forward cases across NA and physical distance, not only same-model inversion.
 3. Test GS across multiple phase/aberration families, starting estimates, axial spacing, noise, pixel mask, and omitted plane prediction; report amplitude and globally phase-aligned field errors separately. Use identical model constraints for any relaxation/HIO comparison.
 4. For measured data, establish raw intensity linearity, actual pixel size, plane spacing and registration, energy/exposure normalization, detector masks and an independent phase or focal-region reference. Do not infer final wavefront accuracy from intensity residual alone.
